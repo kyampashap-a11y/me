@@ -1,0 +1,300 @@
+9i0<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kyampasha Coding Academy</title>
+
+<style>
+    :root {
+        --bg: #111;
+        --text: #fff;
+        --card: #1c1c1c;
+        --button-bg: #d4af37;
+        --button-text: #000;
+    }
+
+    .white-mode {
+        --bg: #ffffff;
+        --text: #000000;
+        --card: #f1f1f1;
+        --button-bg: #000;
+        --button-text: #fff;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        text-align: center;
+    }
+
+    header {
+        padding: 40px;
+        background: var(--card);
+        box-shadow: 0 0 10px black;
+    }
+
+    button {
+        background: var(--button-bg);
+        color: var(--button-text);
+        padding: 10px 20px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        margin: 7px;
+    }
+
+    .section {
+        padding: 30px;
+        background: var(--card);
+        margin: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px black;
+    }
+
+    #auth-box {
+        width: 350px;
+        margin: 30px auto;
+        background: var(--card);
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px black;
+    }
+
+    input {
+        width: 90%;
+        padding: 10px;
+        margin: 7px 0;
+        border-radius: 5px;
+        border: none;
+    }
+
+    /* CHATBOX */
+    #openChatButton {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        background: var(--button-bg);
+        color: var(--button-text);
+        padding: 14px 20px;
+        border: none;
+        border-radius: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 0 10px black;
+    }
+
+    #chatbox-container {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        width: 320px;
+        height: 400px;
+        background: var(--card);
+        border-radius: 12px;
+        box-shadow: 0 0 20px black;
+        display: none;
+        flex-direction: column;
+    }
+
+    #chatbox-header {
+        background: var(--button-bg);
+        color: var(--button-text);
+        padding: 12px;
+        font-weight: bold;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    #chatbox-messages {
+        padding: 10px;
+        flex-grow: 1;
+        overflow-y: auto;
+        color: var(--text);
+    }
+
+    #chatbox-input-area {
+        display: flex;
+        padding: 10px;
+        background: var(--bg);
+    }
+
+    #chatbox-input {
+        flex-grow: 1;
+        padding: 7px;
+        border-radius: 5px;
+        border: none;
+    }
+
+    #sendChat {
+        margin-left: 7px;
+        padding: 7px 15px;
+        background: var(--button-bg);
+        color: var(--button-text);
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Kyampasha Coding Academy</h1>
+    <p>Learn programming the smart way — HTML, CSS, JavaScript & Python.</p>
+
+    <button onclick="toggleTheme()">Toggle Dark/White Mode</button>
+</header>
+
+<!-- USER ACCOUNT SYSTEM -->
+<div id="auth-box">
+    <h2 id="auth-title">Login</h2>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+    <button onclick="signup()">Create Account</button>
+
+    <p id="auth-message"></p>
+</div>
+
+<div id="user-area" style="display:none;">
+    <h2>Welcome, <span id="user-name"></span> 👋</h2>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<!-- SECTIONS -->
+<div class="section">
+    <h2>Coding Lessons</h2>
+    <p>We teach beginner and advanced programming with easy examples.</p>
+    <button>HTML</button>
+    <button>CSS</button>
+    <button>JavaScript</button>
+    <button>Python</button>
+</div>
+
+<div class="section">
+    <h2>Contact Us</h2>
+    <button onclick="window.location.href='mailto:kyampashap@gmail.com'">Email Us</button>
+    <button onclick="window.location.href='tel:+256701474249'">Call Us</button>
+</div>
+
+<!-- CHATBOX -->
+<div id="chatbox-container">
+    <div id="chatbox-header">
+        Mini AI Chat
+        <button onclick="toggleChatbox()">✖</button>
+    </div>
+
+    <div id="chatbox-messages"></div>
+
+    <div id="chatbox-input-area">
+        <input type="text" id="chatbox-input" placeholder="Ask something...">
+        <button id="sendChat" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<button id="openChatButton" onclick="toggleChatbox()">Chat With AI</button>
+
+<script>
+
+/* THEME */
+function toggleTheme() {
+    document.body.classList.toggle("white-mode");
+}
+
+/* USER ACCOUNTS */
+function signup() {
+    let user = document.getElementById("username").value.trim();
+    let pass = document.getElementById("password").value.trim();
+
+    if (user === "" || pass === "") {
+        showAuth("Fill all fields.");
+        return;
+    }
+
+    if (localStorage.getItem(user)) {
+        showAuth("Username already exists.");
+        return;
+    }
+
+    localStorage.setItem(user, pass);
+    showAuth("Account created. You can now login.");
+}
+
+function login() {
+    let user = document.getElementById("username").value.trim();
+    let pass = document.getElementById("password").value.trim();
+
+    if (localStorage.getItem(user) === pass) {
+        showUser(user);
+    } else {
+        showAuth("Incorrect username or password.");
+    }
+}
+
+function showUser(name) {
+    localStorage.setItem("loggedIn", name);
+    document.getElementById("auth-box").style.display = "none";
+    document.getElementById("user-area").style.display = "block";
+    document.getElementById("user-name").innerText = name;
+}
+
+function logout() {
+    localStorage.removeItem("loggedIn");
+    location.reload();
+}
+
+function showAuth(msg) {
+    document.getElementById("auth-message").innerText = msg;
+}
+
+window.onload = () => {
+    let savedUser = localStorage.getItem("loggedIn");
+    if (savedUser) showUser(savedUser);
+};
+
+/* CHATBOX WITH MEMORY */
+let chatMemory = JSON.parse(localStorage.getItem("chatMemory")) || [];
+
+function toggleChatbox() {
+    const box = document.getElementById("chatbox-container");
+    box.style.display = (box.style.display === "flex") ? "none" : "flex";
+
+    if (box.style.display === "flex") {
+        loadChatMemory();
+    }
+}
+
+function sendMessage() {
+    let input = document.getElementById("chatbox-input");
+    let msg = input.value.trim();
+    if (msg === "") return;
+
+    saveToMemory("You", msg);
+    displayMessage("You", msg);
+
+    input.value = "";
+
+    setTimeout(() => {
+        let reply = getAIReply(msg);
+        saveToMemory("AI", reply);
+        displayMessage("AI", reply);
+    }, 500);
+}
+
+function displayMessage(sender, text) {
+    let chat = document.getElementById("chatbox-messages");
+    chat.innerHTML += `<p><strong>${sender}:</strong> ${text}</p>`;
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function saveToMemory(sender, text) {
+    chatMemory.push({ sender, text });
+    localStorage.setItem("chatMemory", JSON.stringify(chatMemor
